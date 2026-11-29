@@ -56,6 +56,9 @@ def generate_parameter_value(
     if param_type == "integer":
         param_type = "number"
 
+    if param_type == "bool":
+        param_type = "boolean"
+
     validators = {
         "number": is_valid_number_prefix,
         "string": is_valid_string_prefix,
@@ -265,7 +268,13 @@ def generate_function_call(
     object_prefix = "{"
     for param_name, param_info in definition.get("parameters", {}).items():
         original_type = param_info["type"]
-        gen_type = "number" if original_type in ("integer", "float") else original_type
+        if original_type == "bool":
+            original_type = "boolean"
+        gen_type = (
+            "number"
+            if original_type in ("integer", "float")
+            else original_type
+        )
 
         if parameters:
             object_prefix += ", "
@@ -283,12 +292,12 @@ def generate_function_call(
             isinstance(value, bool) or not isinstance(value, (int, float))
         ):
             raise ValueError(f"Invalid number argument {param_name!r}")
-        
+
         if original_type == "integer":
             value = int(value)
         elif original_type == "number":
             value = float(value)
-        
+
         if original_type == "string" and not isinstance(value, str):
             raise ValueError(f"Invalid string argument {param_name!r}")
         if original_type == "boolean" and not isinstance(value, bool):

@@ -54,7 +54,7 @@ class ParameterDef(BaseModel):
 
     """Definition of a single function parameter."""
 
-    type: Literal["number", "string", "boolean", "integer"] = Field(
+    type: Literal["number", "string", "boolean", "integer", "bool"] = Field(
         description="Parameter type"
     )
 
