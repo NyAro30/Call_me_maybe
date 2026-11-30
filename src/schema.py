@@ -37,7 +37,9 @@ VERBOSE = os.environ.get("VERBOSE", "") == "1"
 
 
 def _ranked_tokens(logits: list[float], vocab: dict[int, str]) -> list[int]:
+
     """Return valid vocabulary IDs from the highest logit to the lowest."""
+
     ids = [token for token in vocab if 0 <= token < len(logits)]
     return sorted(ids, key=logits.__getitem__, reverse=True)
 
