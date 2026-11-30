@@ -7,7 +7,7 @@
 #   By: mny-aro- <mny-aro-@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/26 13:10:41 by mny-aro-            #+#    #+#            #
-#   Updated: 2026/11/28 01:19:45 by mny-aro-           ###   ########.fr      #
+#   Updated: 2026/11/30 21:08:10 by mny-aro-           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -96,18 +96,16 @@ def generate_parameter_value(
                     or not is_valid_number_prefix(next_prefix)
                 ):
                     break
-        token = next((
-            token for token in ranked
-            if (
-                (candidate := model.decode(generated + [token])) != prefix
-                and (
-                    validators[param_type](candidate)
-                    or scalar_before_separator(candidate, param_type)
-                    is not None
-                )
-            )
-        ), None)
-        if token is None:
+        valid_set: set[int] = set()
+        for token_id in vocab:
+            candidate = model.decode(generated + [token_id])
+            if candidate != prefix and (
+                validators[param_type](candidate)
+                or scalar_before_separator(candidate, param_type) is not None
+            ):
+                valid_set.add(token_id)
+
+        if not valid_set:
             if param_type == "number":
                 try:
                     value = json.loads(prefix)
@@ -120,6 +118,14 @@ def generate_parameter_value(
                     break
             raise ValueError(f"No valid token for {param_type} value")
 
+        masked_logits: list[float] = [
+            logits[j]
+            if j in valid_set
+            else float('-inf')
+            for j in range(len(logits))
+        ]
+
+        token = masked_logits.index(max(masked_logits))
         generated.append(token)
         ids.append(token)
         prefix = model.decode(generated)
@@ -187,13 +193,22 @@ def generate_function_name(
     for step in range(max_tokens):
         logits = model.get_logits_from_input_ids(ids)
         prefix = model.decode(generated)
-        token = next((
-            token for token in _ranked_tokens(logits, vocab)
-            if (candidate := model.decode(generated + [token])) != prefix
-            and any(name.startswith(candidate) for name in function_names)
-        ), None)
-        if token is None:
+        valid_set: set[int] = set()
+        for token_id in vocab:
+            candidate = model.decode(generated + [token_id])
+            if candidate != prefix and any(
+                name.startswith(candidate) for name in function_names
+            ):
+                valid_set.add(token_id)
+
+        if not valid_set:
             break
+
+        masked_logits: list[float] = [
+            logits[j] if j in valid_set else float('-inf')
+            for j in range(len(logits))
+        ]
+        token = masked_logits.index(max(masked_logits))
         generated.append(token)
         ids.append(token)
         name = model.decode(generated)

@@ -7,7 +7,7 @@
 #   By: mny-aro- <mny-aro-@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/26 16:22:30 by mny-aro-            #+#    #+#            #
-#   Updated: 2026/11/26 16:22:32 by mny-aro-           ###   ########.fr      #
+#   Updated: 2026/11/30 18:57:24 by mny-aro-           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -15,7 +15,9 @@
 
 
 def chat_prompt(instruction: str, request: str) -> str:
+
     """Format a prompt for the supplied Qwen chat model."""
+
     return (
         f"<|im_start|>system\n{instruction}<|im_end|>\n"
         f"<|im_start|>user\n{request}<|im_end|>\n"
