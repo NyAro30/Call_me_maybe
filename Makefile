@@ -1,17 +1,8 @@
 
 .PHONY: install run debug clean lint lint-strict test
 
-GOinfre := /goinfre/$(USER)
-
-export HF_HOME := $(GOinfre)/.cache/huggingface
-export HF_HUB_CACHE := $(HF_HOME)/hub
-export UV_CACHE_DIR := $(GOinfre)/.cache/uv
-export TORCH_HOME := $(GOinfre)/.cache/torch
-export XDG_CACHE_HOME := $(GOinfre)/.cache/xdg
-export TMPDIR := $(GOinfre)/tmp
 
 install:
-	mkdir -p $(HF_HUB_CACHE) $(UV_CACHE_DIR) $(TORCH_HOME) $(XDG_CACHE_HOME) $(TMPDIR)
 	uv sync
 
 run:

@@ -250,14 +250,12 @@ uv run python -m src --output /tmp/calls.json
 - [Python `re` documentation](https://docs.python.org/3/library/re.html) —
   regular-expression syntax and substitution.
 - [Pydantic documentation](https://docs.pydantic.dev/) — data validation.
-- [uv documentation](https://docs.astral.sh/uv/) — Python project and
-  dependency management.
+- [uv documentation](https://docs.astral.sh/uv/) — Python project and   dependency management.
+- [Chat template](https://huggingface.co/blog/qwen-3-chat-template-deep-dive)- Understading how to talk with Qwen3
+
 
 ### Use of AI
 
 AI assistance (GitHub Copilot) was used during development to help diagnose
-Python import and Makefile issues, review implementation behavior, suggest
-constrained-decoding and prompt improvements, and draft documentation. It was
-also used to help design validation scenarios. Generated suggestions and
-code were reviewed and tested by the student; AI was not used as a substitute
-for checking the program's outputs against the provided examples.
+Python import and Makefile issues, review implementation behavior, and
+draft documentation.
