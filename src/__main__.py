@@ -7,12 +7,11 @@
 #   By: mny-aro- <mny-aro-@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/20 19:45:29 by mny-aro-            #+#    #+#            #
-#   Updated: 2026/12/05 07:20:46 by mny-aro-           ###   ########.fr      #
+#   Updated: 2026/12/05 12:15:11 by mny-aro-           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
-"""The architect that parse the arguments ,
-   process the prompts, and write the output"""
+"""Parse arguments, process prompts, and write the output."""
 
 import argparse
 import json
@@ -27,9 +26,10 @@ from .vocab import load_vocab
 
 
 def main() -> int:
+    """Run the main workflow.
 
-    """Main entry point: parse args, process prompts, write output."""
-
+    Parse arguments, process prompts, and write output.
+    """
     parser = argparse.ArgumentParser(
         description="Function calling tool using constrained decoding."
     )
@@ -51,7 +51,7 @@ def main() -> int:
     parser.add_argument(
         "--model",
         default="Qwen/Qwen3-0.6B",
-        help="HuggingFace model name(default: Qwen/Qwen3-0.6B)"
+        help="HuggingFace model name (default: Qwen/Qwen3-0.6B)",
     )
 
     args = parser.parse_args()
@@ -127,9 +127,7 @@ def main() -> int:
 
 
 def _write_results(path: str, results: list[dict[str, Any]]) -> int:
-
     """Write all generated results as strict JSON."""
-
     output_path = Path(path)
     try:
         output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -139,8 +137,10 @@ def _write_results(path: str, results: list[dict[str, Any]]) -> int:
         print(f"Error writing output to {path}: {err}")
         return 1
 
-    print(f"[!] Operation finished successfully\n"
-          f"Output written to {path}")
+    print(
+        f"[!] Operation finished successfully\n"
+        f"Output written to {path}"
+    )
     return 0
 
 
