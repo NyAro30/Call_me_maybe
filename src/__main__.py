@@ -7,7 +7,7 @@
 #   By: mny-aro- <mny-aro-@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/20 19:45:29 by mny-aro-            #+#    #+#            #
-#   Updated: 2026/11/30 21:09:03 by mny-aro-           ###   ########.fr      #
+#   Updated: 2026/12/05 07:13:37 by mny-aro-           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -48,6 +48,11 @@ def main() -> int:
         default="data/output/function_calling_results.json",
         help="Path to output JSON file.",
     )
+    parser.add_argument(
+        "--model",
+        default="Qwen/Qwen3-0.6B",
+        help="HuggingFace model name(default: Qwen/Qwen3-0.6B)"
+    )
 
     args = parser.parse_args()
 
@@ -86,7 +91,7 @@ def main() -> int:
     try:
         from llm_sdk.llm_sdk import Small_LLM_Model
 
-        model = Small_LLM_Model(device="cpu")
+        model = Small_LLM_Model(model_name=args.model, device="cpu")
         vocab = load_vocab(model)
     except Exception as err:
         print(f"Error loading Qwen model or vocabulary: {err}")
@@ -134,7 +139,8 @@ def _write_results(path: str, results: list[dict[str, Any]]) -> int:
         print(f"Error writing output to {path}: {err}")
         return 1
 
-    print(f"Output written to {path}")
+    print(f"[!] Operation finished successfully\n"
+          "Output written to {path}")
     return 0
 
 

@@ -7,7 +7,7 @@
 #   By: mny-aro- <mny-aro-@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/22 20:05:17 by mny-aro-            #+#    #+#            #
-#   Updated: 2026/11/28 00:54:02 by mny-aro-           ###   ########.fr      #
+#   Updated: 2026/12/01 08:26:48 by mny-aro-           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -49,7 +49,7 @@ class VocabularyModel(LLMModel, Protocol):
 
         """Return the path to the model's vocabulary file."""
 
-
+ 
 class ParameterDef(BaseModel):
 
     """Definition of a single function parameter."""

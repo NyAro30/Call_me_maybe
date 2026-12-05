@@ -24,3 +24,6 @@ lint:
 lint-strict:
 	uv run flake8 . --exclude=.venv,llm_sdk
 	uv run mypy . --strict
+
+bonus:
+	uv run python -m src --model HuggingFaceTB/SmolLM2-360M-Instruct
