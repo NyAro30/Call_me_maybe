@@ -1,10 +1,13 @@
+UV_CACHE_DIR := /goinfre/$(USER)/.cache/uv
+
+export UV_CACHE_DIR
 
 .PHONY: install run debug clean lint lint-strict test
 
 
 install:
+	mkdir -p $(UV_CACHE_DIR)
 	uv sync
-
 run:
 	uv run python -m src
 
@@ -19,10 +22,12 @@ clean:
 
 lint:
 	uv run flake8 . --exclude=.venv,llm_sdk
+	uv run pydocstyle src/
 	uv run mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 lint-strict:
 	uv run flake8 . --exclude=.venv,llm_sdk
+	uv run pydocstyle src/
 	uv run mypy . --strict
 
 bonus:
