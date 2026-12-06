@@ -7,7 +7,7 @@
 #   By: mny-aro- <mny-aro-@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/20 19:45:29 by mny-aro-            #+#    #+#            #
-#   Updated: 2026/12/05 07:20:46 by mny-aro-           ###   ########.fr      #
+#   Updated: 2026/12/06 13:15:33 by mny-aro-           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -89,12 +89,15 @@ def main() -> int:
         return status or int(input_errors > 0)
 
     try:
-        from llm_sdk.llm_sdk import Small_LLM_Model
+        from llm_sdk import Small_LLM_Model
 
         model = Small_LLM_Model(model_name=args.model, device="cpu")
         vocab = load_vocab(model)
+    except KeyboardInterrupt:
+        print("\n[!] Model loading interrupted by user")
+        return 130
     except Exception as err:
-        print(f"Error loading Qwen model or vocabulary: {err}")
+        print(f"\nError loading Qwen model or vocabulary: {err}")
         return 1
 
     results: list[dict[str, Any]] = []
