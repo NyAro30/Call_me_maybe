@@ -7,9 +7,11 @@
 #   By: mny-aro- <mny-aro-@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/20 19:48:49 by mny-aro-            #+#    #+#            #
-#   Updated: 2026/11/26 09:51:16 by mny-aro-           ###   ########.fr      #
+#   Updated: 2026/12/05 12:25:56 by mny-aro-           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
+
+"""Load and decode the model vocabulary."""
 
 from __future__ import annotations
 
@@ -22,13 +24,11 @@ VERBOSE = os.environ.get("VERBOSE", "") == "1"
 
 
 def load_vocab(model: VocabularyModel) -> dict[int, str]:
+    """Load vocab with decoded strings, handling special characters.
 
-    """Load vocab with DECODED strings (handles special chars correctly).
-
-    Uses model.decode() for each token to get the actual string,
+    Use model.decode() for each token to get the actual string,
     not the raw vocab.json representation.
     """
-
     vocab_path = model.get_path_to_vocab_file()
     with open(vocab_path, "r", encoding="utf-8") as f:
         raw_vocab = json.load(f)

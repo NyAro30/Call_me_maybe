@@ -7,7 +7,7 @@
 #   By: mny-aro- <mny-aro-@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/26 13:10:41 by mny-aro-            #+#    #+#            #
-#   Updated: 2026/12/01 17:49:04 by mny-aro-           ###   ########.fr      #
+#   Updated: 2026/12/05 12:21:37 by mny-aro-           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -32,14 +32,13 @@ from .json_prefix import (
 )
 from .prompts import arguments_prompt, chat_prompt
 from .validator import is_valid_json
+from .visualize import print_step, print_top_candidates
 
 VERBOSE = os.environ.get("VERBOSE", "") == "1"
 
 
 def _ranked_tokens(logits: list[float], vocab: dict[int, str]) -> list[int]:
-
-    """Return valid vocabulary IDs from the highest logit to the lowest."""
-
+    """Return valid vocabulary IDs from highest logit to lowest."""
     ids = [token for token in vocab if 0 <= token < len(logits)]
     return sorted(ids, key=logits.__getitem__, reverse=True)
 
@@ -52,9 +51,7 @@ def generate_parameter_value(
     max_tokens: int = 128,
     assistant_prefix: str = "",
 ) -> str:
-
     """Generate one JSON scalar while masking tokens that violate its type."""
-
     if param_type == "integer":
         param_type = "number"
 
@@ -131,7 +128,11 @@ def generate_parameter_value(
         prefix = model.decode(generated)
 
         if VERBOSE:
-            print(f"Step {step + 1}: {model.decode([token])!r}")
+            print_step(
+                step, token, model.decode([token]),
+                logits[token], len(valid_set)
+            )
+            print_top_candidates(logits, vocab, model, n=3)
         if scalar_before_separator(prefix, param_type) is not None:
             break
         if param_type == "string":
@@ -163,7 +164,9 @@ def generate_parameter_value(
     try:
         value = json.loads(result)
     except JSONDecodeError as err:
-        raise ValueError(f"Generated invalid JSON value: {result!r}") from err
+        raise ValueError(
+            f"Generated invalid JSON value: {result!r}"
+        ) from err
     expected_type = {
         "number": (int, float),
         "string": (str,),
@@ -185,9 +188,7 @@ def generate_function_name(
     function_names: list[str],
     max_tokens: int = 20,
 ) -> str:
-
     """Use model logits to select a valid function name token by token."""
-
     ids = model.encode(prompt).tolist()[0]
     generated: list[int] = []
     for step in range(max_tokens):
@@ -213,16 +214,16 @@ def generate_function_name(
         ids.append(token)
         name = model.decode(generated)
         if VERBOSE:
-            print(f"Name step {step + 1}: {name!r}")
+            print_step(
+                step, token, name, logits[token], len(valid_set)
+            )
         if name in function_names:
             return name
     return model.decode(generated)
 
 
 def load_functions(path: str) -> dict[str, dict[str, Any]]:
-
     """Load and validate function definitions from a JSON array."""
-
     try:
         with open(path, encoding="utf-8") as file:
             data = json.load(file)
@@ -237,7 +238,9 @@ def load_functions(path: str) -> dict[str, dict[str, Any]]:
         try:
             definition = FunctionDef.model_validate(item)
             if definition.name in functions:
-                raise ValueError(f"duplicate function name: {definition.name}")
+                raise ValueError(
+                    f"duplicate function name: {definition.name}"
+                )
             functions[definition.name] = definition.model_dump()
         except (ValidationError, ValueError) as err:
             print(f"Skipping invalid function definition: {err}")
@@ -250,9 +253,7 @@ def generate_function_call(
     functions: dict[str, dict[str, Any]],
     user_request: str,
 ) -> dict[str, Any]:
-
     """Select a function with the LLM and build validated typed arguments."""
-
     if not functions:
         raise ValueError("No function definitions were provided")
 

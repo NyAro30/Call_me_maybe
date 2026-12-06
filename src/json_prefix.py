@@ -7,7 +7,7 @@
 #   By: mny-aro- <mny-aro-@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/26 16:21:30 by mny-aro-            #+#    #+#            #
-#   Updated: 2026/11/30 18:32:21 by mny-aro-           ###   ########.fr      #
+#   Updated: 2026/12/05 12:17:10 by mny-aro-           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -22,17 +22,13 @@ NUMBER_PREFIX = re.compile(
 
 
 def is_valid_number_prefix(value: str) -> bool:
-
     """Return whether value is an incomplete or complete JSON number prefix."""
-
     value = value.lstrip(" \t\r\n")
     return bool(NUMBER_PREFIX.fullmatch(value)) or value in ("", "-")
 
 
 def is_valid_string_prefix(value: str) -> bool:
-
     """Return whether value is an incomplete or complete JSON string."""
-
     value = value.lstrip(" \t\r\n")
     if not value:
         return True
@@ -61,17 +57,13 @@ def is_valid_string_prefix(value: str) -> bool:
 
 
 def is_valid_boolean_prefix(value: str) -> bool:
-
     """Return whether value can still become a JSON boolean."""
-
     value = value.lstrip(" \t\r\n")
     return any(literal.startswith(value) for literal in ("true", "false"))
 
 
 def scalar_before_separator(value: str, param_type: str) -> str | None:
-
     """Return a complete typed JSON scalar followed by an object separator."""
-
     start = len(value) - len(value.lstrip())
     try:
         scalar, end = json.JSONDecoder().raw_decode(value, start)
