@@ -27,7 +27,9 @@ dev = [
 
 [tool.mypy]
 exclude = "llm_sdk"
+namespace_packages = false
 
 [[tool.mypy.overrides]]
-module = "llm_sdk.*"
-ignore_errors = true
+module = ["llm_sdk", "llm_sdk.*"]
+ignore_missing_imports = true
+follow_untyped_imports = false

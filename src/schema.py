@@ -7,7 +7,7 @@
 #   By: mny-aro- <mny-aro-@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/26 13:10:41 by mny-aro-            #+#    #+#            #
-#   Updated: 2026/12/05 12:21:37 by mny-aro-           ###   ########.fr      #
+#   Updated: 2026/12/06 16:51:21 by mny-aro-           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -37,10 +37,67 @@ from .visualize import print_step, print_top_candidates
 VERBOSE = os.environ.get("VERBOSE", "") == "1"
 
 
+def reject_duplicates(
+    pairs: list[tuple[str, Any]]
+) -> dict[str, Any]:
+    """Reject duplicate keys when parsing JSON objects."""
+    result = {}
+
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate key: {key!r}")
+        result[key] = value
+
+    return result
+
+
 def _ranked_tokens(logits: list[float], vocab: dict[int, str]) -> list[int]:
     """Return valid vocabulary IDs from highest logit to lowest."""
     ids = [token for token in vocab if 0 <= token < len(logits)]
     return sorted(ids, key=logits.__getitem__, reverse=True)
+
+
+def validate_parameters(
+    parameters: dict[str, Any],
+    definition: dict[str, Any],
+) -> None:
+    """Validate parameter names and types against the function definition."""
+
+    expected = definition.get("parameters", {})
+
+    expected_keys = set(expected.keys())
+    actual_keys = set(parameters.keys())
+
+    if actual_keys != expected_keys:
+        raise ValueError(
+            f"Invalid parameters: expected {expected_keys}, "
+            f"received {actual_keys}"
+        )
+
+    for name, parameter_info in expected.items():
+        expected_type = parameter_info["type"]
+        value = parameters[name]
+
+        if expected_type in ("number", "float"):
+            valid = (
+                isinstance(value, (int, float))
+                and not isinstance(value, bool)
+                and math.isfinite(value)
+            )
+        elif expected_type == "integer":
+            valid = isinstance(value, int) and not isinstance(value, bool)
+        elif expected_type == "string":
+            valid = isinstance(value, str)
+        elif expected_type in ("boolean", "bool"):
+            valid = isinstance(value, bool)
+        else:
+            raise ValueError(f"Unsupported type: {expected_type}")
+
+        if not valid:
+            raise ValueError(
+                f"Invalid type for parameter {name!r}: "
+                f"expected {expected_type}"
+            )
 
 
 def generate_parameter_value(
@@ -226,7 +283,7 @@ def load_functions(path: str) -> dict[str, dict[str, Any]]:
     """Load and validate function definitions from a JSON array."""
     try:
         with open(path, encoding="utf-8") as file:
-            data = json.load(file)
+            data = json.load(file, object_pairs_hook=reject_duplicates)
         if not isinstance(data, list):
             raise ValueError("function definitions must be a JSON array")
     except (OSError, JSONDecodeError, ValueError) as err:
@@ -312,6 +369,15 @@ def generate_function_call(
             raise ValueError(f"Invalid number argument {param_name!r}")
 
         if original_type == "integer":
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+                or not value.is_integer()
+                if isinstance(value, float)
+                else isinstance(value, bool) or not isinstance(value, int)
+            ):
+                raise ValueError(f"Invalid integer argument {param_name!r}")
             value = int(value)
         elif original_type == "number":
             value = float(value)
@@ -322,4 +388,5 @@ def generate_function_call(
             raise ValueError(f"Invalid boolean argument {param_name!r}")
         parameters[param_name] = value
         object_prefix += json.dumps(value, ensure_ascii=False)
+    validate_parameters(parameters, definition)
     return {"name": name, "parameters": parameters}

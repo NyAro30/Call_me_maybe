@@ -7,7 +7,7 @@
 #   By: mny-aro- <mny-aro-@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/22 20:05:17 by mny-aro-            #+#    #+#            #
-#   Updated: 2026/12/05 12:18:32 by mny-aro-           ###   ########.fr      #
+#   Updated: 2026/12/06 17:01:43 by mny-aro-           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -15,7 +15,7 @@
 
 from typing import Any, Literal, Protocol
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class EncodedInput(Protocol):
@@ -48,6 +48,8 @@ class VocabularyModel(LLMModel, Protocol):
 class ParameterDef(BaseModel):
     """Definition of a single function parameter."""
 
+    model_config = ConfigDict(extra="forbid")
+
     type: Literal["number", "string", "boolean", "integer", "bool"] = Field(
         description="Parameter type"
     )
@@ -55,6 +57,8 @@ class ParameterDef(BaseModel):
 
 class FunctionDef(BaseModel):
     """Definition of a callable function."""
+
+    model_config = ConfigDict(extra="forbid")
 
     name: str
     description: str
@@ -65,11 +69,15 @@ class FunctionDef(BaseModel):
 class InputPrompt(BaseModel):
     """A single input prompt from the test file."""
 
+    model_config = ConfigDict(extra="forbid")
+
     prompt: str
 
 
 class OutputResult(BaseModel):
     """A single output function call result."""
+
+    model_config = ConfigDict(extra="forbid")
 
     prompt: str
     name: str

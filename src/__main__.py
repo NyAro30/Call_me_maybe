@@ -7,7 +7,7 @@
 #   By: mny-aro- <mny-aro-@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/20 19:45:29 by mny-aro-            #+#    #+#            #
-#   Updated: 2026/12/06 13:15:33 by mny-aro-           ###   ########.fr      #
+#   Updated: 2026/12/06 16:50:10 by mny-aro-           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -22,7 +22,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from .models import InputPrompt, OutputResult
-from .schema import generate_function_call, load_functions
+from .schema import generate_function_call, load_functions, reject_duplicates
 from .vocab import load_vocab
 
 
@@ -63,8 +63,11 @@ def main() -> int:
 
     try:
         with open(args.input, "r", encoding="utf-8") as input_file:
-            raw_prompts = json.load(input_file)
-    except (OSError, json.JSONDecodeError) as err:
+            raw_prompts = json.load(
+                input_file,
+                object_pairs_hook=reject_duplicates
+            )
+    except (OSError, json.JSONDecodeError, ValueError) as err:
         print(f"Error reading prompts from {args.input}: {err}")
         return 1
 
