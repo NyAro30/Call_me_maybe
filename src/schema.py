@@ -7,7 +7,7 @@
 #   By: mny-aro- <mny-aro-@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/26 13:10:41 by mny-aro-            #+#    #+#            #
-#   Updated: 2026/12/06 16:51:21 by mny-aro-           ###   ########.fr      #
+#   Updated: 2026/12/06 20:11:40 by mny-aro-           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -62,7 +62,6 @@ def validate_parameters(
     definition: dict[str, Any],
 ) -> None:
     """Validate parameter names and types against the function definition."""
-
     expected = definition.get("parameters", {})
 
     expected_keys = set(expected.keys())

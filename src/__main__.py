@@ -7,12 +7,15 @@
 #   By: mny-aro- <mny-aro-@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/20 19:45:29 by mny-aro-            #+#    #+#            #
-#   Updated: 2026/12/06 16:50:10 by mny-aro-           ###   ########.fr      #
+#   Updated: 2026/12/06 20:11:35 by mny-aro-           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
-"""The architect that parse the arguments ,
-   process the prompts, and write the output"""
+"""
+Run the function-calling application.
+
+Parse arguments, process prompts, and write the generated output.
+"""
 
 import argparse
 import json
@@ -27,9 +30,7 @@ from .vocab import load_vocab
 
 
 def main() -> int:
-
-    """Main entry point: parse args, process prompts, write output."""
-
+    """Run the main application workflow."""
     parser = argparse.ArgumentParser(
         description="Function calling tool using constrained decoding."
     )
@@ -133,9 +134,7 @@ def main() -> int:
 
 
 def _write_results(path: str, results: list[dict[str, Any]]) -> int:
-
     """Write all generated results as strict JSON."""
-
     output_path = Path(path)
     try:
         output_path.parent.mkdir(parents=True, exist_ok=True)

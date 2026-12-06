@@ -23,6 +23,7 @@ torch = { index = "pytorch-cpu" }
 dev = [
     "flake8>=7.3.0",
     "mypy>=2.3.1",
+    "pydocstyle>=6.3.0",
 ]
 
 [tool.mypy]

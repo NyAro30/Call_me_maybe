@@ -1,13 +1,21 @@
-UV_CACHE_DIR := /goinfre/$(USER)/.cache/uv
+USER := $(shell whoami)
+
+UV_CACHE_DIR := /home/$(USER)/.cache/uv
+HF_HOME := /tmp/$(USER)/huggingface
+HF_HUB_CACHE := $(HF_HOME)/hub
 
 export UV_CACHE_DIR
+export HF_HOME
+export HF_HUB_CACHE
 
 .PHONY: install run debug clean lint lint-strict test
 
 
 install:
-	mkdir -p $(UV_CACHE_DIR)
+	mkdir -p "$(UV_CACHE_DIR)"
+	mkdir -p "$(HF_HUB_CACHE)"
 	uv sync
+
 run:
 	uv run python -m src
 
