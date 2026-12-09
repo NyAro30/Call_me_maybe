@@ -1,6 +1,6 @@
 USER := $(shell whoami)
 
-UV_CACHE_DIR := /home/$(USER)/.cache/uv
+UV_CACHE_DIR := /goinfre/$(USER)/.cache/uv
 HF_HOME := /tmp/$(USER)/huggingface
 HF_HUB_CACHE := $(HF_HOME)/hub
 

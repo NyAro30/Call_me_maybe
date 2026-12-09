@@ -7,7 +7,7 @@
 #   By: mny-aro- <mny-aro-@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/26 13:10:41 by mny-aro-            #+#    #+#            #
-#   Updated: 2026/12/06 20:11:40 by mny-aro-           ###   ########.fr      #
+#   Updated: 2026/12/06 23:19:15 by mny-aro-           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -133,22 +133,7 @@ def generate_parameter_value(
     for step in range(max_tokens):
         logits = model.get_logits_from_input_ids(ids)
         prefix = model.decode(generated)
-        ranked = _ranked_tokens(logits, vocab)
-        if param_type == "number" and generated and ranked:
-            try:
-                complete_number = json.loads(prefix)
-            except JSONDecodeError:
-                complete_number = None
-            if (
-                isinstance(complete_number, (int, float))
-                and not isinstance(complete_number, bool)
-            ):
-                next_prefix = model.decode(generated + [ranked[0]])
-                if (
-                    next_prefix == prefix
-                    or not is_valid_number_prefix(next_prefix)
-                ):
-                    break
+
         valid_set: set[int] = set()
         for token_id in vocab:
             candidate = model.decode(generated + [token_id])
@@ -199,16 +184,6 @@ def generate_parameter_value(
                 pass
         elif param_type == "boolean" and prefix in ("true", "false"):
             break
-        elif param_type == "number":
-            try:
-                json.loads(prefix)
-            except JSONDecodeError:
-                continue
-            greedy = _ranked_tokens(logits, vocab)
-            if not greedy or not validators[param_type](
-                model.decode(generated + [greedy[0]])
-            ):
-                break
 
     generated_text = model.decode(generated)
     result = (
